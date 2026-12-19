@@ -69,6 +69,8 @@ flowchart LR
 
 ## Tests
 
+[![test](https://github.com/hrn-dev-work/portfolio-form-auto-reply-gas/actions/workflows/test.yml/badge.svg)](https://github.com/hrn-dev-work/portfolio-form-auto-reply-gas/actions/workflows/test.yml) [![secret-audit](https://github.com/hrn-dev-work/portfolio-form-auto-reply-gas/actions/workflows/secret-audit.yml/badge.svg)](https://github.com/hrn-dev-work/portfolio-form-auto-reply-gas/actions/workflows/secret-audit.yml)
+
 Parts that do not depend on sheets or email (reading settings, choosing and filling reply text, Slack text, choosing reminder targets, etc.) are split into functions and covered by 14 tests in Node.js (also run automatically by GitHub Actions).
 
 ```bash

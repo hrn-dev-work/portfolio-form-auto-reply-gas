@@ -15,3 +15,7 @@
 npm test
 clasp push
 ```
+
+## Formatting and lint
+
+Prettier (`.prettierrc.json`) and ESLint `@eslint/js` recommended (`eslint.config.js`). CI runs `npm ci`, `npm run lint`, `npm run format:check`, `npm test`. Test names follow "〜のとき、〜になる".

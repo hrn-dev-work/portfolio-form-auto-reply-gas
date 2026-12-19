@@ -69,6 +69,8 @@ flowchart LR
 
 ## テスト
 
+[![test](https://github.com/hrn-dev-work/portfolio-form-auto-reply-gas/actions/workflows/test.yml/badge.svg)](https://github.com/hrn-dev-work/portfolio-form-auto-reply-gas/actions/workflows/test.yml) [![secret-audit](https://github.com/hrn-dev-work/portfolio-form-auto-reply-gas/actions/workflows/secret-audit.yml/badge.svg)](https://github.com/hrn-dev-work/portfolio-form-auto-reply-gas/actions/workflows/secret-audit.yml)
+
 シートやメールに依存しない部分（設定の読み込み、返信文の選び方と差し込み、Slackの文面、リマインド対象の選び方など）を関数に分け、Node.jsで14本のテストをしています（GitHub Actionsでも自動実行）。
 
 ```bash

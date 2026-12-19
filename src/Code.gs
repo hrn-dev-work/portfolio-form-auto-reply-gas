@@ -66,7 +66,11 @@ function setupSheets() {
     ['差出人名', 'さくら料理教室（架空）', '自動返信メールの差出人として表示される名前'],
     ['返信先', me, 'お客様が「返信」したときの宛先'],
     ['リマインドの時刻', 8, '毎朝この時刻（時）ごろに、翌日の予約者へ送ります'],
-    ['Slack通知', true, 'オフにするとSlackへ通知しません（URLはスクリプトプロパティ SLACK_WEBHOOK_URL）'],
+    [
+      'Slack通知',
+      true,
+      'オフにするとSlackへ通知しません（URLはスクリプトプロパティ SLACK_WEBHOOK_URL）',
+    ],
   ]);
   settings.getRange('B2').insertCheckboxes();
   settings.getRange('B7').insertCheckboxes();
@@ -75,14 +79,40 @@ function setupSheets() {
 
   const templates = ss.getSheetByName(SHEET.TEMPLATES) || ss.insertSheet(SHEET.TEMPLATES);
   templates.clear();
-  const footer = '\n\n※ご予約の変更・キャンセルは、このメールにご返信ください。\n\nさくら料理教室（架空）\n※このメールはポートフォリオ用のサンプルです。';
+  const footer =
+    '\n\n※ご予約の変更・キャンセルは、このメールにご返信ください。\n\nさくら料理教室（架空）\n※このメールはポートフォリオ用のサンプルです。';
   templates.getRange(1, 1, 6, 3).setValues([
     ['コース', '件名', '本文（{{お名前}} {{希望日}} {{コース}} が使えます）'],
-    ['和食の基本コース', '【さくら料理教室】体験レッスンのお申し込みありがとうございます', '{{お名前}} 様\n\n和食の基本コースの体験レッスンにお申し込みいただき、ありがとうございます。\n\n■ 日時：{{希望日}} 10:00〜12:00\n■ 持ち物：エプロン、三角巾、ハンドタオル' + footer],
-    ['パンづくりコース', '【さくら料理教室】パンづくり体験のお申し込みありがとうございます', '{{お名前}} 様\n\nパンづくりコースの体験レッスンにお申し込みいただき、ありがとうございます。\n\n■ 日時：{{希望日}} 13:00〜15:30\n■ 持ち物：エプロン、持ち帰り用の袋' + footer],
-    ['親子で楽しむお菓子コース', '【さくら料理教室】親子お菓子体験のお申し込みありがとうございます', '{{お名前}} 様\n\n親子で楽しむお菓子コースの体験レッスンにお申し込みいただき、ありがとうございます。\n\n■ 日時：{{希望日}} 10:30〜12:00\n■ 持ち物：エプロン（お子さまの分も）' + footer],
-    ['リマインド', '【さくら料理教室】明日の体験レッスンのご案内', '{{お名前}} 様\n\n明日は{{コース}}の体験レッスンです。お会いできるのを楽しみにしています。\n\n■ 日時：{{希望日}}' + footer],
-    ['その他', '【さくら料理教室】お申し込みありがとうございます', '{{お名前}} 様\n\nお申し込みいただき、ありがとうございます。担当者から改めてご連絡します。' + footer],
+    [
+      '和食の基本コース',
+      '【さくら料理教室】体験レッスンのお申し込みありがとうございます',
+      '{{お名前}} 様\n\n和食の基本コースの体験レッスンにお申し込みいただき、ありがとうございます。\n\n■ 日時：{{希望日}} 10:00〜12:00\n■ 持ち物：エプロン、三角巾、ハンドタオル' +
+        footer,
+    ],
+    [
+      'パンづくりコース',
+      '【さくら料理教室】パンづくり体験のお申し込みありがとうございます',
+      '{{お名前}} 様\n\nパンづくりコースの体験レッスンにお申し込みいただき、ありがとうございます。\n\n■ 日時：{{希望日}} 13:00〜15:30\n■ 持ち物：エプロン、持ち帰り用の袋' +
+        footer,
+    ],
+    [
+      '親子で楽しむお菓子コース',
+      '【さくら料理教室】親子お菓子体験のお申し込みありがとうございます',
+      '{{お名前}} 様\n\n親子で楽しむお菓子コースの体験レッスンにお申し込みいただき、ありがとうございます。\n\n■ 日時：{{希望日}} 10:30〜12:00\n■ 持ち物：エプロン（お子さまの分も）' +
+        footer,
+    ],
+    [
+      'リマインド',
+      '【さくら料理教室】明日の体験レッスンのご案内',
+      '{{お名前}} 様\n\n明日は{{コース}}の体験レッスンです。お会いできるのを楽しみにしています。\n\n■ 日時：{{希望日}}' +
+        footer,
+    ],
+    [
+      'その他',
+      '【さくら料理教室】お申し込みありがとうございます',
+      '{{お名前}} 様\n\nお申し込みいただき、ありがとうございます。担当者から改めてご連絡します。' +
+        footer,
+    ],
   ]);
   templates.getRange('A1:C1').setFontWeight('bold').setBackground('#e7f0fd');
   templates.getRange('C2:C6').setWrap(true);
@@ -97,7 +127,10 @@ function createSampleForm() {
   const form = FormApp.create('【架空】さくら料理教室 体験レッスン申し込み');
   form.setDescription('ポートフォリオ用のサンプルフォームです。実在の教室ではありません。');
   form.addTextItem().setTitle(Q.NAME).setRequired(true);
-  form.addTextItem().setTitle(Q.EMAIL).setRequired(true)
+  form
+    .addTextItem()
+    .setTitle(Q.EMAIL)
+    .setRequired(true)
     .setValidation(FormApp.createTextValidation().requireTextIsEmail().build());
   form.addDateItem().setTitle(Q.DATE).setRequired(true);
   form.addMultipleChoiceItem().setTitle(Q.COURSE).setChoiceValues(COURSES).setRequired(true);
@@ -114,8 +147,8 @@ function createSampleForm() {
 function setupTriggers() {
   const ss = SpreadsheetApp.getActive();
   ScriptApp.getProjectTriggers()
-    .filter(t => ['onFormSubmitHandler', 'sendReminders'].includes(t.getHandlerFunction()))
-    .forEach(t => ScriptApp.deleteTrigger(t));
+    .filter((t) => ['onFormSubmitHandler', 'sendReminders'].includes(t.getHandlerFunction()))
+    .forEach((t) => ScriptApp.deleteTrigger(t));
 
   const hour = Number(readSettings().reminderHour) || 8;
   ScriptApp.newTrigger('onFormSubmitHandler').forSpreadsheet(ss).onFormSubmit().create();
@@ -139,7 +172,7 @@ function onFormSubmitHandler(e) {
 
     const statusCell = sheet.getRange(row, header.indexOf(EXTRA.STATUS) + 1);
     statusCell.setDataValidation(
-      SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build()
+      SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build(),
     );
     statusCell.setValue('未対応');
 
@@ -175,9 +208,10 @@ function sendReminders() {
     const template = findTemplate(readTemplates(), 'リマインド');
 
     const targets = pickReminderTargets(values, new Date());
-    targets.forEach(t => {
+    targets.forEach((t) => {
       sendMail(settings, t.answer.email, template, t.answer);
-      sheet.getRange(t.row, header.indexOf(EXTRA.REMINDED) + 1)
+      sheet
+        .getRange(t.row, header.indexOf(EXTRA.REMINDED) + 1)
         .setValue(formatDateTime(new Date()) + (settings.testMode ? '（テスト）' : ''));
     });
 
@@ -200,7 +234,8 @@ function sendMail(settings, customerEmail, template, answer) {
   let body = renderTemplate(template.body, vars);
   if (settings.testMode) {
     subject = '[テスト] ' + subject;
-    body = `（テストモードのため、本来の宛先 ${customerEmail} ではなく管理者に送っています）\n\n` + body;
+    body =
+      `（テストモードのため、本来の宛先 ${customerEmail} ではなく管理者に送っています）\n\n` + body;
   }
   MailApp.sendEmail({ to, subject, body, name: settings.senderName, replyTo: settings.replyTo });
 }
@@ -227,8 +262,11 @@ function testSlack() {
 function notifyError(where, err) {
   try {
     const settings = readSettings();
-    MailApp.sendEmail(settings.adminEmail, `[エラー] 申し込みフォームの自動化：${where}`,
-      `${where}で次のエラーが起きました。\n\n${err && err.stack ? err.stack : err}\n\n${SpreadsheetApp.getActive().getUrl()}`);
+    MailApp.sendEmail(
+      settings.adminEmail,
+      `[エラー] 申し込みフォームの自動化：${where}`,
+      `${where}で次のエラーが起きました。\n\n${err && err.stack ? err.stack : err}\n\n${SpreadsheetApp.getActive().getUrl()}`,
+    );
   } catch (e) {
     console.error('エラー通知にも失敗しました', e);
   }
@@ -240,22 +278,31 @@ function notifyError(where, err) {
 
 function readSettings() {
   const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET.SETTINGS);
-  if (!sheet) throw new Error('「設定」シートがありません。メニューの「① 設定シートを作る」を実行してください');
+  if (!sheet)
+    throw new Error(
+      '「設定」シートがありません。メニューの「① 設定シートを作る」を実行してください',
+    );
   return parseSettings(sheet.getDataRange().getValues());
 }
 
 function readTemplates() {
   const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET.TEMPLATES);
-  if (!sheet) throw new Error('「返信文」シートがありません。メニューの「① 設定シートを作る」を実行してください');
+  if (!sheet)
+    throw new Error(
+      '「返信文」シートがありません。メニューの「① 設定シートを作る」を実行してください',
+    );
   return parseTemplates(sheet.getDataRange().getValues());
 }
 
 /** 回答シートに「対応状況」「自動返信」「リマインド」の列がなければ足し、見出し行を返す */
 function ensureExtraColumns(sheet) {
   let header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  [EXTRA.STATUS, EXTRA.REPLIED, EXTRA.REMINDED].forEach(name => {
+  [EXTRA.STATUS, EXTRA.REPLIED, EXTRA.REMINDED].forEach((name) => {
     if (!header.includes(name)) {
-      sheet.getRange(1, header.length + 1).setValue(name).setFontWeight('bold');
+      sheet
+        .getRange(1, header.length + 1)
+        .setValue(name)
+        .setFontWeight('bold');
       header = header.concat(name);
     }
   });
@@ -269,9 +316,11 @@ function ensureExtraColumns(sheet) {
 /** 「設定」シートの値（2次元配列）を読みやすい形にする */
 function parseSettings(values) {
   const map = {};
-  values.slice(1).forEach(r => { if (r[0] !== '') map[String(r[0]).trim()] = r[1]; });
+  values.slice(1).forEach((r) => {
+    if (r[0] !== '') map[String(r[0]).trim()] = r[1];
+  });
   const required = ['管理者メール', '差出人名'];
-  required.forEach(k => {
+  required.forEach((k) => {
     if (!map[k]) throw new Error(`「設定」シートの「${k}」が空です`);
   });
   return {
@@ -287,7 +336,7 @@ function parseSettings(values) {
 /** 「返信文」シートの値を { コース名: {subject, body} } にする */
 function parseTemplates(values) {
   const map = {};
-  values.slice(1).forEach(r => {
+  values.slice(1).forEach((r) => {
     if (r[0] !== '') map[String(r[0]).trim()] = { subject: String(r[1]), body: String(r[2]) };
   });
   return map;
@@ -303,12 +352,14 @@ function findTemplate(templates, course) {
 /** {{お名前}} などを置き換える。知らない差し込み名はそのまま残す */
 function renderTemplate(text, vars) {
   return String(text).replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, key) =>
-    Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : m);
+    Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : m,
+  );
 }
 
 /** フォームの回答（namedValues）を扱いやすい形にする */
 function answerFromNamedValues(namedValues) {
-  const get = key => (namedValues[key] && namedValues[key][0] !== undefined ? String(namedValues[key][0]).trim() : '');
+  const get = (key) =>
+    namedValues[key] && namedValues[key][0] !== undefined ? String(namedValues[key][0]).trim() : '';
   const answer = {
     name: get(Q.NAME),
     email: get(Q.EMAIL),
@@ -322,9 +373,9 @@ function answerFromNamedValues(namedValues) {
 
 function templateVars(answer) {
   return {
-    'お名前': answer.name,
-    '希望日': formatDateJa(answer.date),
-    'コース': answer.course,
+    お名前: answer.name,
+    希望日: formatDateJa(answer.date),
+    コース: answer.course,
   };
 }
 
@@ -346,7 +397,10 @@ function buildSlackMessage(answer, sheetUrl) {
     `• コース：${answer.course}`,
     `• 希望日：${formatDateJa(answer.date)}`,
   ];
-  if (answer.note) lines.push(`• ご質問：${answer.note.length > 80 ? answer.note.slice(0, 80) + '…' : answer.note}`);
+  if (answer.note)
+    lines.push(
+      `• ご質問：${answer.note.length > 80 ? answer.note.slice(0, 80) + '…' : answer.note}`,
+    );
   if (sheetUrl) lines.push(`<${sheetUrl}|回答シートを開く>`);
   return lines.join('\n');
 }
@@ -359,7 +413,7 @@ function buildSlackMessage(answer, sheetUrl) {
  */
 function pickReminderTargets(values, today) {
   const header = values[0];
-  const col = name => header.indexOf(name);
+  const col = (name) => header.indexOf(name);
   const tomorrow = dateKey(addDays(today, 1));
   const targets = [];
 
@@ -372,7 +426,13 @@ function pickReminderTargets(values, today) {
     if (!email) return;
     targets.push({
       row: i + 2,
-      answer: { name: r[col(Q.NAME)], email, date, course: r[col(Q.COURSE)], note: r[col(Q.NOTE)] || '' },
+      answer: {
+        name: r[col(Q.NAME)],
+        email,
+        date,
+        course: r[col(Q.COURSE)],
+        note: r[col(Q.NOTE)] || '',
+      },
     });
   });
   return targets;
@@ -405,15 +465,24 @@ function formatDateJa(v) {
 }
 
 function formatDateTime(d) {
-  const p = n => String(n).padStart(2, '0');
+  const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
 /* Node.js のテストから読み込むため（GASでは module がないので何もしない） */
 if (typeof module !== 'undefined') {
   module.exports = {
-    parseSettings, parseTemplates, findTemplate, renderTemplate, answerFromNamedValues,
-    templateVars, resolveRecipient, isAlreadySent, buildSlackMessage, pickReminderTargets,
-    toDate, formatDateJa,
+    parseSettings,
+    parseTemplates,
+    findTemplate,
+    renderTemplate,
+    answerFromNamedValues,
+    templateVars,
+    resolveRecipient,
+    isAlreadySent,
+    buildSlackMessage,
+    pickReminderTargets,
+    toDate,
+    formatDateJa,
   };
 }

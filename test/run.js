@@ -13,11 +13,17 @@ const data = require('./sample-data.js');
 
 let passed = 0;
 function test(name, fn) {
-  try { fn(); passed++; console.log('  ok  ' + name); }
-  catch (e) { console.error('  NG  ' + name + '\n' + e.stack); process.exitCode = 1; }
+  try {
+    fn();
+    passed++;
+    console.log('  ok  ' + name);
+  } catch (e) {
+    console.error('  NG  ' + name + '\n' + e.stack);
+    process.exitCode = 1;
+  }
 }
 
-test('設定シートを読める', () => {
+test('設定シートを読んだとき、各項目の値になる', () => {
   const s = f.parseSettings(data.settings);
   assert.strictEqual(s.testMode, true);
   assert.strictEqual(s.adminEmail, 'admin@example.com');
@@ -26,34 +32,40 @@ test('設定シートを読める', () => {
   assert.strictEqual(s.slackEnabled, true);
 });
 
-test('テストモードの値が空なら、安全側（テストモード）にする', () => {
-  const rows = data.settings.map(r => (r[0] === 'テストモード' ? ['テストモード', ''] : r));
+test('テストモードの値が空のとき、テストモードになる', () => {
+  const rows = data.settings.map((r) => (r[0] === 'テストモード' ? ['テストモード', ''] : r));
   assert.strictEqual(f.parseSettings(rows).testMode, true);
 });
 
-test('管理者メールが空ならエラー', () => {
-  const rows = data.settings.map(r => (r[0] === '管理者メール' ? ['管理者メール', ''] : r));
+test('管理者メールが空のとき、エラーになる', () => {
+  const rows = data.settings.map((r) => (r[0] === '管理者メール' ? ['管理者メール', ''] : r));
   assert.throws(() => f.parseSettings(rows), /管理者メール/);
 });
 
-test('テストモードでは管理者にだけ送る', () => {
+test('テストモードのとき、宛先は管理者になる', () => {
   const s = f.parseSettings(data.settings);
   assert.strictEqual(f.resolveRecipient('customer@example.jp', s), 'admin@example.com');
-  assert.strictEqual(f.resolveRecipient('customer@example.jp', { ...s, testMode: false }), 'customer@example.jp');
+  assert.strictEqual(
+    f.resolveRecipient('customer@example.jp', { ...s, testMode: false }),
+    'customer@example.jp',
+  );
 });
 
-test('コースごとに返信文を選び、なければ「その他」', () => {
+test('コースに合う返信文がないとき、「その他」の文面になる', () => {
   const t = f.parseTemplates(data.templates);
   assert.ok(f.findTemplate(t, 'パンづくりコース').subject.includes('パンづくり'));
   assert.ok(f.findTemplate(t, '存在しないコース').subject.includes('お申し込みありがとう'));
 });
 
-test('差し込み文字を置き換える（知らない名前は残す）', () => {
-  const out = f.renderTemplate('{{お名前}} 様 / {{ 希望日 }} / {{不明}}', { 'お名前': '架空 花子', '希望日': '12月24日' });
+test('知らない差し込み文字があるとき、そのまま残る', () => {
+  const out = f.renderTemplate('{{お名前}} 様 / {{ 希望日 }} / {{不明}}', {
+    お名前: '架空 花子',
+    希望日: '12月24日',
+  });
   assert.strictEqual(out, '架空 花子 様 / 12月24日 / {{不明}}');
 });
 
-test('フォームの回答を読める', () => {
+test('フォームが送信されたとき、名前・メール・コースを読み取れる', () => {
   const a = f.answerFromNamedValues(data.namedValues);
   assert.strictEqual(a.name, '架空 花子');
   assert.strictEqual(a.email, 'hanako@example.com');
@@ -61,11 +73,14 @@ test('フォームの回答を読める', () => {
   assert.strictEqual(f.templateVars(a)['希望日'], '2026年12月24日（木）');
 });
 
-test('メールアドレスが空の回答はエラー', () => {
-  assert.throws(() => f.answerFromNamedValues({ ...data.namedValues, 'メールアドレス': [''] }), /メールアドレス/);
+test('メールアドレスが空のとき、エラーになる', () => {
+  assert.throws(
+    () => f.answerFromNamedValues({ ...data.namedValues, メールアドレス: [''] }),
+    /メールアドレス/,
+  );
 });
 
-test('Slackの通知文にメールアドレスを載せない', () => {
+test('Slackの通知文を作るとき、メールアドレスは含まれない', () => {
   const a = f.answerFromNamedValues(data.namedValues);
   const msg = f.buildSlackMessage(a, 'https://docs.google.com/spreadsheets/d/xxx');
   assert.ok(msg.includes('架空 花子 様'));
@@ -73,29 +88,45 @@ test('Slackの通知文にメールアドレスを載せない', () => {
   assert.ok(!msg.includes('hanako@example.com'));
 });
 
-test('長いご質問はSlackでは80文字で切る', () => {
+test('ご質問が80文字を超えるとき、Slackでは80文字で切られる', () => {
   const a = { ...f.answerFromNamedValues(data.namedValues), note: 'あ'.repeat(200) };
   assert.ok(f.buildSlackMessage(a).includes('あ'.repeat(80) + '…'));
 });
 
-test('返信済みの印があれば二重に送らない', () => {
+test('返信済みの印があるとき、二度目は送らない', () => {
   assert.strictEqual(f.isAlreadySent(''), false);
   assert.strictEqual(f.isAlreadySent('2026-12-20 10:00'), true);
 });
 
-test('翌日の予約だけをリマインド対象にする（キャンセル・送信済みは除く）', () => {
+test('キャンセル・送信済みが混ざっているとき、翌日の未送信の予約だけが対象になる', () => {
   const targets = f.pickReminderTargets(data.answers, new Date(2026, 11, 23, 8, 0));
-  assert.deepStrictEqual([...targets.map(t => t.answer.name)], ['架空 花子', '見本 一郎']);
-  assert.deepStrictEqual([...targets.map(t => t.row)], [2, 5]); // シートの行番号
+  assert.deepStrictEqual([...targets.map((t) => t.answer.name)], ['架空 花子', '見本 一郎']);
+  assert.deepStrictEqual([...targets.map((t) => t.row)], [2, 5]); // シートの行番号
 });
 
-test('文字列の日付（2026/12/24）でもリマインド対象になる', () => {
-  const rows = [data.answers[0], ['', '例示 健', 'ken@example.com', '2026/12/24', '和食の基本コース', '', '未対応', 'x', '']];
+test('日付が文字列（2026/12/24）のとき、リマインド対象になる', () => {
+  const rows = [
+    data.answers[0],
+    ['', '例示 健', 'ken@example.com', '2026/12/24', '和食の基本コース', '', '未対応', 'x', ''],
+  ];
   assert.strictEqual(f.pickReminderTargets(rows, new Date(2026, 11, 23)).length, 1);
 });
 
-test('月末・年末をまたいでも翌日を正しく判定する', () => {
-  const rows = [data.answers[0], ['', '例示 健', 'ken@example.com', new Date(2027, 0, 1), '和食の基本コース', '', '未対応', 'x', '']];
+test('月末・年末をまたぐとき、翌日を正しく判定する', () => {
+  const rows = [
+    data.answers[0],
+    [
+      '',
+      '例示 健',
+      'ken@example.com',
+      new Date(2027, 0, 1),
+      '和食の基本コース',
+      '',
+      '未対応',
+      'x',
+      '',
+    ],
+  ];
   assert.strictEqual(f.pickReminderTargets(rows, new Date(2026, 11, 31)).length, 1);
 });
 
