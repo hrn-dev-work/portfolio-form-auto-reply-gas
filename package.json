@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-form-auto-reply-gas",
+  "private": true,
+  "description": "Googleフォームの自動返信・Slack通知・前日リマインド（GAS・架空データ）",
+  "scripts": {
+    "test": "node test/run.js",
+    "push": "clasp push"
+  },
+  "author": "HRN",
+  "license": "MIT"
+}
